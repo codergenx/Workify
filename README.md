@@ -89,7 +89,6 @@ The client application will automatically be accessible at `http://localhost:517
 
 ---
 
-## 🤝 Team Contributions
-- **Team Member 1** - [Placeholder for Name / Role]
-- **Team Member 2** - [Placeholder for Name / Role]
-- **Team Member 3** - [Placeholder for Name / Role]
+## 🤝 Team Contribution
+
+Faysal Ismail (Front-end/Back-end both)
