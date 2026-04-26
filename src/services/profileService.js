@@ -30,8 +30,21 @@ const getProfile = async (id) => {
     where: { id: parseInt(id) },
     include: {
       user: {
-        select: { name: true, email: true, phone: true }
+        select: { id: true, name: true, email: true, phone: true }
       }
+    }
+  });
+  if (!profile) {
+    throw new Error('Profile not found');
+  }
+  return profile;
+};
+
+const getMyProfile = async (userId) => {
+  const profile = await prisma.workerProfile.findUnique({
+    where: { userId: parseInt(userId) },
+    include: {
+      user: { select: { id: true, name: true, email: true, phone: true } }
     }
   });
   if (!profile) {
@@ -61,7 +74,7 @@ const searchProfiles = async (query) => {
     where: filters,
     include: {
       user: {
-        select: { name: true, email: true }
+        select: { id: true, name: true, email: true }
       }
     }
   });
@@ -73,4 +86,4 @@ const deleteProfile = async (userId) => {
   });
 };
 
-module.exports = { createProfile, updateProfile, getProfile, searchProfiles, deleteProfile };
+module.exports = { createProfile, updateProfile, getProfile, getMyProfile, searchProfiles, deleteProfile };

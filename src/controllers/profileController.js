@@ -27,6 +27,15 @@ const getProfile = async (req, res) => {
   }
 };
 
+const getMyProfile = async (req, res) => {
+  try {
+    const profile = await profileService.getMyProfile(req.user.id);
+    res.json(profile);
+  } catch (err) {
+    res.status(404).json({ error: err.message });
+  }
+};
+
 const searchProfiles = async (req, res) => {
   try {
     const profiles = await profileService.searchProfiles(req.query);
@@ -45,4 +54,4 @@ const deleteProfile = async (req, res) => {
   }
 };
 
-module.exports = { createProfile, updateProfile, getProfile, searchProfiles, deleteProfile };
+module.exports = { createProfile, updateProfile, getProfile, getMyProfile, searchProfiles, deleteProfile };
