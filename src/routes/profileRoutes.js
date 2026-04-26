@@ -5,12 +5,15 @@ const { verifyToken, restrictTo } = require('../middlewares/authMiddleware');
 const router = express.Router();
 
 router.get('/', profileController.searchProfiles);
-router.get('/:id', profileController.getProfile);
 
 // Protected routes (WORKER only)
-router.use(verifyToken, restrictTo('WORKER'));
-router.post('/', profileController.createProfile);
-router.put('/', profileController.updateProfile);
-router.delete('/', profileController.deleteProfile);
+// Note: router.use(verifyToken) applies to all routes below it
+router.get('/me', verifyToken, restrictTo('WORKER'), profileController.getMyProfile);
+
+router.get('/:id', profileController.getProfile);
+
+router.post('/', verifyToken, restrictTo('WORKER'), profileController.createProfile);
+router.put('/', verifyToken, restrictTo('WORKER'), profileController.updateProfile);
+router.delete('/', verifyToken, restrictTo('WORKER'), profileController.deleteProfile);
 
 module.exports = router;
