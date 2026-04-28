@@ -7,7 +7,7 @@ const Register = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { addToast } = useToast();
-  
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -60,55 +60,108 @@ const Register = () => {
   };
 
   return (
-    <div className="container py-8 flex justify-center items-center" style={{ minHeight: 'calc(100vh - 80px)' }}>
-      <div className="card w-full" style={{ maxWidth: '500px' }}>
-        <h2 className="text-2xl text-center mb-6">Create an Account</h2>
-        
-        {error && <div style={{ backgroundColor: '#fee2e2', color: '#b91c1c', padding: '0.75rem', borderRadius: '0.5rem', marginBottom: '1rem', fontSize: '0.875rem' }}>{error}</div>}
-        
-        <form onSubmit={handleSubmit}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-             <div className="form-group mb-2 md:col-span-2" style={{ gridColumn: '1 / -1' }}>
-               <label className="form-label">I want to...</label>
-               <select name="role" value={formData.role} onChange={handleChange} className="form-control p-2">
-                 <option value="CUSTOMER">Hire professionals (Customer)</option>
-                 <option value="WORKER">Find work (Worker)</option>
-               </select>
-             </div>
-             
-             <div className="form-group mb-2 md:col-span-2" style={{ gridColumn: '1 / -1' }}>
-               <label className="form-label">Full Name</label>
-               <input type="text" name="name" value={formData.name} onChange={handleChange} className="form-control" />
-             </div>
-             
-             <div className="form-group mb-2 md:col-span-2" style={{ gridColumn: '1 / -1' }}>
-               <label className="form-label">Email</label>
-               <input type="email" name="email" value={formData.email} onChange={handleChange} className="form-control" />
-             </div>
-             
-             <div className="form-group mb-2 md:col-span-2" style={{ gridColumn: '1 / -1' }}>
-               <label className="form-label">Phone Number</label>
-               <input type="text" name="phone" value={formData.phone} onChange={handleChange} className="form-control" />
-             </div>
+    <div className="auth-page">
+      <div className="auth-form-wrap" style={{ maxWidth: '440px' }}>
+        <h2>Create Your Account</h2>
 
-             <div className="form-group mb-2">
-               <label className="form-label">Password</label>
-               <input type="password" name="password" value={formData.password} onChange={handleChange} className="form-control" placeholder="Min 8 chars" />
-             </div>
-             
-             <div className="form-group mb-6">
-               <label className="form-label">Confirm Password</label>
-               <input type="password" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} className="form-control" />
-             </div>
+        {error && (
+          <div style={{
+            backgroundColor: '#fee2e2', color: '#b91c1c',
+            padding: '0.75rem 1rem', borderRadius: '8px',
+            marginBottom: '1.25rem', fontSize: '0.875rem'
+          }}>
+            {error}
           </div>
-          
-          <button type="submit" disabled={loading} className="btn btn-primary w-full text-center py-2 text-lg mt-2 justify-center">
-            {loading ? 'Creating...' : 'Register'}
+        )}
+
+        <form onSubmit={handleSubmit}>
+          {/* Role selector — kept for existing validation logic */}
+          <div className="form-group">
+            <select
+              name="role"
+              value={formData.role}
+              onChange={handleChange}
+              className="form-control-lg"
+              id="register-role"
+            >
+              <option value="CUSTOMER">I want to hire professionals (Customer)</option>
+              <option value="WORKER">I want to find work (Worker)</option>
+            </select>
+          </div>
+
+          <div className="form-group">
+            <input
+              id="register-name"
+              type="text"
+              name="name"
+              value={formData.name}
+              onChange={handleChange}
+              className="form-control-lg"
+              placeholder="Full Name"
+              autoComplete="name"
+            />
+          </div>
+
+          <div className="form-group">
+            <input
+              id="register-email"
+              type="email"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              className="form-control-lg"
+              placeholder="Email Address"
+              autoComplete="email"
+            />
+          </div>
+
+          <div className="form-group">
+            <input
+              id="register-password"
+              type="password"
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              className="form-control-lg"
+              placeholder="Password (min 8 characters)"
+              autoComplete="new-password"
+            />
+          </div>
+
+          <div className="form-group">
+            <input
+              id="register-confirm-password"
+              type="password"
+              name="confirmPassword"
+              value={formData.confirmPassword}
+              onChange={handleChange}
+              className="form-control-lg"
+              placeholder="Confirm Password"
+              autoComplete="new-password"
+            />
+          </div>
+
+          <div className="form-group" style={{ marginBottom: '1.5rem' }}>
+            <input
+              id="register-phone"
+              type="text"
+              name="phone"
+              value={formData.phone}
+              onChange={handleChange}
+              className="form-control-lg"
+              placeholder="Phone Number"
+              autoComplete="tel"
+            />
+          </div>
+
+          <button id="register-submit" type="submit" disabled={loading} className="btn-submit">
+            {loading ? 'Creating Account…' : 'Create Account'}
           </button>
         </form>
-        
-        <p className="text-center mt-6 text-sm">
-          Already have an account? <Link to="/login" className="font-bold">Login here</Link>
+
+        <p className="auth-footer">
+          Already have an account?{' '}
+          <Link to="/login">Login</Link>
         </p>
       </div>
     </div>

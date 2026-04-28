@@ -8,6 +8,7 @@ router.use(verifyToken, restrictTo('ADMIN'));
 
 router.get('/users', adminController.getAllUsers);
 router.put('/users/:id/block', adminController.toggleBlockUser);
+router.delete('/users/:id', adminController.deleteUser);
 
 router.get('/workers/pending', adminController.getPendingWorkers);
 router.put('/workers/:id/approve', adminController.setWorkerApproval);

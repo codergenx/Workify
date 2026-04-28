@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
+import Sidebar from '../components/Sidebar';
 
 const WorkerDashboard = () => {
   const { user } = useAuth();
@@ -14,7 +15,6 @@ const WorkerDashboard = () => {
       try {
         const [bookingsRes, profileRes] = await Promise.all([
           api.get('/api/bookings'),
-          // Wrap profile fetch to catch 404 cleanly since it might not be created yet 
           api.get(`/api/profiles/me`).catch(() => ({ data: null }))
         ]);
         setBookings(bookingsRes.data);
@@ -29,41 +29,90 @@ const WorkerDashboard = () => {
   }, [user.id]);
 
   const pendingRequests = bookings.filter(b => b.status === 'PENDING').length;
+  const completedJobs = bookings.filter(b => b.status === 'COMPLETED').length;
   const profileComplete = !!profile;
 
-  if (loading) return <div className="container py-12 text-center text-muted">Loading your dashboard...</div>;
+  if (loading) {
+    return (
+      <div className="dashboard-layout">
+        <Sidebar variant="worker" />
+        <main className="dashboard-main">
+          <p className="text-muted text-center" style={{ paddingTop: '4rem' }}>Loading your dashboard…</p>
+        </main>
+      </div>
+    );
+  }
 
   return (
-    <div className="container py-8">
-      <h1 className="text-2xl mb-6 border-b pb-4">Worker Dashboard</h1>
-      
-      {!profileComplete && (
-        <div className="card mb-8 shadow-sm" style={{ backgroundColor: '#fffbeb', borderColor: '#fcd34d' }}>
-          <h3 className="text-warning text-xl mb-2 flex items-center gap-2 font-bold">⚠️ Action Required: Complete Your Profile</h3>
-          <p className="text-muted mb-4">You must create a worker profile outlining your skills and rates before you can appear in public search results and receive booking requests.</p>
-          <Link to="/profile-setup" className="btn btn-warning" style={{ backgroundColor: '#f59e0b', color: 'white', fontWeight: 'bold' }}>Setup Profile Now</Link>
-        </div>
-      )}
+    <div className="dashboard-layout">
+      <Sidebar variant="worker" />
 
-      {profile && !profile.isApproved && (
-        <div className="card mb-8 shadow-sm" style={{ backgroundColor: '#eff6ff', borderColor: '#bfdbfe' }}>
-          <h3 className="text-info text-xl mb-2 flex items-center gap-2 font-bold">ℹ️ Profile Awaiting Approval</h3>
-          <p className="text-muted mb-0">Your profile is currently under review by an administrator. You will become visible in marketplace searches as soon as it is approved.</p>
+      <main className="dashboard-main">
+        <div className="dashboard-topbar">
+          <h1 className="dashboard-title">Worker Dashboard</h1>
         </div>
-      )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-         <div className="card text-center py-10 shadow-sm border-0" style={{ backgroundColor: '#fff', borderTop: '4px solid var(--warning)' }}>
-          <h2 className="text-5xl text-warning font-bold mb-3">{pendingRequests}</h2>
-          <p className="text-muted text-sm uppercase tracking-wider font-bold">Pending Booking Requests</p>
-          <Link to="/bookings" className="btn btn-outline btn-sm mt-6">Review Requests</Link>
+        {/* Search bar */}
+        <div className="search-bar-wrap">
+          <input
+            className="search-bar"
+            type="text"
+            placeholder="Search for workers..."
+          />
         </div>
-        <div className="card text-center py-10 shadow-sm border-0" style={{ backgroundColor: '#fff', borderTop: '4px solid var(--success)' }}>
-          <h2 className="text-5xl text-success font-bold mb-3">{bookings.filter(b=>b.status==='COMPLETED').length}</h2>
-          <p className="text-muted text-sm uppercase tracking-wider font-bold">Completed Jobs</p>
-          <Link to="/my-reviews" className="btn btn-outline btn-sm mt-6">View Feedback</Link>
+
+        {/* Alert banners */}
+        {!profileComplete && (
+          <div className="card mb-6" style={{ backgroundColor: '#fffbeb', borderColor: '#fcd34d', borderLeft: '4px solid #f59e0b' }}>
+            <h3 style={{ color: '#92400e', fontSize: '1rem', marginBottom: '0.5rem', fontWeight: '700' }}>
+              ⚠️ Action Required: Complete Your Profile
+            </h3>
+            <p className="text-muted" style={{ marginBottom: '0.75rem', fontSize: '0.9rem' }}>
+              You must create a worker profile before you can appear in search results and receive bookings.
+            </p>
+            <Link to="/profile-setup" className="btn btn-primary" style={{ fontSize: '0.875rem', padding: '0.5rem 1.25rem' }}>
+              Setup Profile Now
+            </Link>
+          </div>
+        )}
+
+        {profile && !profile.isApproved && (
+          <div className="card mb-6" style={{ backgroundColor: '#eff6ff', borderColor: '#bfdbfe', borderLeft: '4px solid #3b82f6' }}>
+            <h3 style={{ color: '#1e40af', fontSize: '1rem', marginBottom: '0.5rem', fontWeight: '700' }}>
+              ℹ️ Profile Awaiting Approval
+            </h3>
+            <p className="text-muted" style={{ fontSize: '0.9rem', marginBottom: 0 }}>
+              Your profile is under review by an administrator. You'll appear in search results once approved.
+            </p>
+          </div>
+        )}
+
+        {/* Stat cards — 3 side by side */}
+        <div className="stat-cards-row">
+          <div className="stat-card">
+            <div className="stat-card-number">{bookings.length}</div>
+            <div className="stat-card-label">Total Bookings</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-card-number">{pendingRequests}</div>
+            <div className="stat-card-label">Pending Requests</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-card-number">{completedJobs}</div>
+            <div className="stat-card-label">Performance Review</div>
+          </div>
         </div>
-      </div>
+
+        {/* Quick links */}
+        <div className="flex gap-4" style={{ flexWrap: 'wrap' }}>
+          <Link to="/bookings" className="btn btn-outline" style={{ borderRadius: '8px' }}>
+            Review Pending Requests
+          </Link>
+          <Link to="/my-reviews" className="btn btn-outline" style={{ borderRadius: '8px' }}>
+            View Feedback
+          </Link>
+        </div>
+      </main>
     </div>
   );
 };

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import api from '../api/axios';
 import WorkerCard from '../components/WorkerCard';
+import Sidebar from '../components/Sidebar';
 
 const SearchWorkers = () => {
   const [workers, setWorkers] = useState([]);
@@ -36,8 +37,12 @@ const SearchWorkers = () => {
   };
 
   return (
-    <div className="container py-8">
-      <h1 className="text-2xl mb-6">Find Professionals</h1>
+    <div className="dashboard-layout">
+      <Sidebar variant="customer" />
+      <main className="dashboard-main">
+        <div className="dashboard-topbar">
+          <h1 className="dashboard-title">Find Professionals</h1>
+        </div>
       
       <div className="card mb-8">
         <form onSubmit={handleSearch} className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
@@ -82,6 +87,7 @@ const SearchWorkers = () => {
           ))}
         </div>
       )}
+      </main>
     </div>
   );
 };

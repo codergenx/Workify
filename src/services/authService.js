@@ -49,4 +49,48 @@ const loginUser = async (email, password) => {
   return { user, token };
 };
 
-module.exports = { registerUser, loginUser };
+const deleteUserAccount = async (idInput) => {
+  const userId = parseInt(idInput);
+  if (isNaN(userId)) throw new Error('Invalid User ID provided to system');
+
+  return await prisma.$transaction(async (tx) => {
+    // 1. Gather all bookings to ensure we hit all linked reviews
+    const userBookings = await tx.booking.findMany({
+      where: {
+        OR: [{ customerId: userId }, { workerId: userId }]
+      },
+      select: { id: true }
+    });
+    const bookingIds = userBookings.map(b => b.id);
+
+    // 2. Delete all related Reviews first (they depend on Bookings and Users)
+    await tx.review.deleteMany({
+      where: {
+        OR: [
+          { bookingId: { in: bookingIds } },
+          { customerId: userId },
+          { workerId: userId }
+        ]
+      }
+    });
+
+    // 3. Delete all related Bookings
+    await tx.booking.deleteMany({
+      where: {
+        OR: [{ customerId: userId }, { workerId: userId }]
+      }
+    });
+
+    // 4. Delete professional profile if it exists
+    await tx.workerProfile.deleteMany({
+      where: { userId }
+    });
+
+    // 5. Finalize by deleting the user account
+    return await tx.user.delete({
+      where: { id: userId }
+    });
+  });
+};
+
+module.exports = { registerUser, loginUser, deleteUserAccount };

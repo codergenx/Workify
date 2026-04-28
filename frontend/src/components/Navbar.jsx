@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { Menu } from 'lucide-react';
 
 const Navbar = () => {
   const { user, logout } = useAuth();
@@ -10,19 +11,24 @@ const Navbar = () => {
     navigate('/login');
   };
 
+  const initials = user?.name
+    ? user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
+    : '?';
+
   return (
-    <nav className="navbar py-4">
-      <div className="container flex justify-between items-center">
-        <Link to="/" className="navbar-brand">Workify</Link>
-        <div className="nav-links flex items-center gap-4">
-          {!user ? (
-            <>
-              <Link to="/login" className="nav-link">Login</Link>
-              <Link to="/register" className="btn btn-primary">Register</Link>
-            </>
-          ) : (
-            <>
-              <span className="text-sm text-muted hidden md:inline-block">Hello, {user.name}</span>
+    <nav className="navbar">
+      <div className="navbar-inner">
+        {/* Left — hamburger */}
+        <div className="navbar-left">
+          <button
+            className="hamburger-btn"
+            aria-label="Menu"
+            onClick={() => document.dispatchEvent(new CustomEvent('toggle-sidebar'))}
+          >
+            <Menu size={24} />
+          </button>
+          {user && (
+            <div className="nav-links" style={{ display: 'flex', gap: '1.25rem', alignItems: 'center', marginLeft: '0.5rem' }}>
               {user.role === 'CUSTOMER' && (
                 <>
                   <Link to="/dashboard" className="nav-link">Dashboard</Link>
@@ -47,7 +53,26 @@ const Navbar = () => {
                   <Link to="/admin/reviews" className="nav-link">Reviews</Link>
                 </>
               )}
-              <button onClick={handleLogout} className="btn btn-outline" style={{ marginLeft: '1rem' }}>Logout</button>
+            </div>
+          )}
+        </div>
+
+        {/* Center — brand */}
+        <div className="navbar-center">
+          <Link to="/" className="navbar-brand">WORKIFY</Link>
+        </div>
+
+        {/* Right — auth buttons or avatar */}
+        <div className="navbar-right">
+          {!user ? (
+            <>
+              <Link to="/login" className="btn-nav-outline">LOGIN</Link>
+              <Link to="/register" className="btn-nav-filled">REGISTER</Link>
+            </>
+          ) : (
+            <>
+              <button onClick={handleLogout} className="btn-nav-outline">Logout</button>
+              <div className="avatar-circle" title={user.name}>{initials}</div>
             </>
           )}
         </div>

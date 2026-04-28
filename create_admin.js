@@ -1,19 +1,14 @@
-const { PrismaClient } = require('@prisma/client');
+const prisma = require('./src/prisma');
 const bcrypt = require('bcryptjs');
-
-const prisma = new PrismaClient();
 
 async function main() {
   const email = 'admin@workify.com';
   const existing = await prisma.user.findUnique({ where: { email } });
   
   if (existing) {
-    if (existing.role !== 'ADMIN') {
-        await prisma.user.update({ where: { email }, data: { role: 'ADMIN' }});
-        console.log("Updated existing account to ADMIN role.");
-    } else {
-        console.log("Admin account already exists with this email.");
-    }
+    const hashedPassword = await bcrypt.hash('admin123', 10);
+    await prisma.user.update({ where: { email }, data: { role: 'ADMIN', password: hashedPassword }});
+    console.log("Admin account already exists with this email. Password reset to 'admin123' and role set to ADMIN.");
   } else {
     const hashedPassword = await bcrypt.hash('admin123', 10);
     await prisma.user.create({

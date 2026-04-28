@@ -1,70 +1,81 @@
 import { useState, useEffect } from 'react';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
+import Sidebar from '../components/Sidebar';
 import StarRating from '../components/StarRating';
+import { Star, Briefcase } from 'lucide-react';
 
 const MyReviews = () => {
   const { user } = useAuth();
-  const [reviews, setReviews] = useState([]);
+  const [metrics, setMetrics] = useState({ reviewCount: 0, averageRating: 0, totalServices: 0 });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchReviews = async () => {
+    const fetchWorkerStats = async () => {
       try {
-        const { data } = await api.get(`/api/reviews/worker/${user.id}`);
-        setReviews(data);
+        const [reviewsRes, bookingsRes] = await Promise.all([
+          api.get(`/api/reviews/worker/${user.id}`),
+          api.get('/api/bookings')
+        ]);
+        
+        const reviews = reviewsRes.data || [];
+        const avgRating = reviews.length ? (reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length).toFixed(1) : 0;
+        
+        const myBookings = bookingsRes.data || [];
+        const completedServices = myBookings.filter(b => b.status === 'COMPLETED').length;
+
+        setMetrics({
+          reviewCount: reviews.length,
+          averageRating: avgRating,
+          totalServices: completedServices
+        });
       } catch (err) {
-        console.error('Failed to fetch reviews', err);
+        console.error('Failed to fetch worker metrics', err);
       } finally {
         setLoading(false);
       }
     };
-    fetchReviews();
+    fetchWorkerStats();
   }, [user.id]);
 
-  const averageRating = reviews.length ? (reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length).toFixed(1) : 0;
-
   return (
-    <div className="container py-8">
-      <div className="flex justify-between items-end border-b pb-4 mb-8">
-        <h1 className="text-2xl m-0">My Client Feedbacks</h1>
-        {reviews.length > 0 && (
-          <div className="flex flex-col items-end gap-1">
-            <span className="text-lg font-bold">Average: {averageRating} / 5.0</span>
-            <StarRating rating={Math.round(averageRating)} />
-          </div>
-        )}
-      </div>
+    <div className="dashboard-layout">
+      <Sidebar variant="worker" />
+      <main className="dashboard-main">
+        <h1 className="dashboard-title mb-8">My Performance Metrics</h1>
 
       {loading ? (
-        <div className="text-center py-12 text-muted">Loading your feedback...</div>
-      ) : reviews.length === 0 ? (
-        <div className="card text-center py-16 border-dashed shadow-none">
-          <p className="text-lg text-muted">You have no reviews yet. Complete some jobs successfully to get feedback!</p>
-        </div>
+        <div className="text-center py-12 text-muted">Loading your feedback metrics...</div>
       ) : (
-        <div className="grid gap-6">
-          {reviews.map(review => (
-            <div key={review.id} className="card shadow-sm border-l-4" style={{ borderLeft: '4px solid var(--primary)' }}>
-              <div className="flex justify-between items-start mb-4">
-                <div>
-                  <h4 className="font-bold text-lg">{review.customer?.name}</h4>
-                  <span className="text-sm text-muted block mt-1">Written on {new Date(review.createdAt).toLocaleDateString()}</span>
-                </div>
-                <div className="flex flex-col items-end">
-                  <StarRating rating={review.rating} />
-                  <span className="text-xs font-bold text-warning mt-1">{review.rating} Stars</span>
-                </div>
-              </div>
-              <div className="bg-gray-50 p-4 rounded text-dark border" style={{ borderColor: 'var(--border)' }}>
-                <span className="text-muted italic text-3xl leading-none absolute" style={{ marginTop: '-8px' }}>"</span>
-                <p className="indent-6">{review.comment}</p>
-                <span className="text-muted italic text-3xl leading-none absolute right-6" style={{ marginTop: '-18px' }}>"</span>
-              </div>
+        <div className="grid gap-6" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))' }}>
+          
+          <div className="card text-center py-8">
+            <div style={{ color: '#f59e0b', marginBottom: '1rem', display: 'flex', justifyContent: 'center' }}>
+              <Star size={42} />
             </div>
-          ))}
+            <h2 className="text-3xl font-bold text-dark">{metrics.averageRating}</h2>
+            <div className="mb-2">
+              <StarRating rating={Math.round(metrics.averageRating)} />
+            </div>
+            <p className="text-muted m-0">Average Rating (from {metrics.reviewCount} customer{metrics.reviewCount !== 1 ? 's' : ''})</p>
+          </div>
+
+          <div className="card text-center py-8">
+            <div style={{ color: '#10b981', marginBottom: '1rem', display: 'flex', justifyContent: 'center' }}>
+              <Briefcase size={42} />
+            </div>
+            <h2 className="text-3xl font-bold text-dark">{metrics.totalServices}</h2>
+            <p className="text-muted m-0 mt-3">Total Completed Services</p>
+          </div>
+
         </div>
       )}
+
+      <div className="mt-8 bg-blue-50 border border-blue-200 text-blue-800 p-4 rounded-lg text-sm">
+        <strong>Privacy Note:</strong> To protect customer privacy and encourage honest feedback, individual customer reviews and their comments are hidden. You are only provided with aggregated rating values.
+      </div>
+
+      </main>
     </div>
   );
 };

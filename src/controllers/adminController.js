@@ -90,9 +90,19 @@ const destroyReview = async (req, res) => {
   }
 };
 
+const deleteUser = async (req, res) => {
+  try {
+    await adminService.deleteUser(req.params.id);
+    res.json({ message: 'User completely removed from system' });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+};
+
 module.exports = {
   getAllUsers, toggleBlockUser,
   getPendingWorkers, setWorkerApproval,
   getAllBookings, setBookingVisibility, destroyBooking,
-  getAllReviews, setReviewVisibility, destroyReview
+  getAllReviews, setReviewVisibility, destroyReview,
+  deleteUser
 };

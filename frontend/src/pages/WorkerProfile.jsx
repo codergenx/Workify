@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../api/axios';
+import Sidebar from '../components/Sidebar';
 import StarRating from '../components/StarRating';
 import { useAuth } from '../context/AuthContext';
+import { MapPin, DollarSign, Briefcase, Star, Clock, User } from 'lucide-react';
 
 const WorkerProfile = () => {
   const { id } = useParams();
@@ -29,84 +31,166 @@ const WorkerProfile = () => {
     fetchProfileData();
   }, [id]);
 
-  if (loading) return <div className="container py-12 text-center text-lg text-muted">Loading profile details...</div>;
-  if (!profile) return <div className="container py-12 text-center text-danger text-lg font-bold">Profile not found.</div>;
+  if (loading) {
+    return (
+      <div className="dashboard-layout">
+        <Sidebar variant={user?.role?.toLowerCase() === 'admin' ? 'admin' : (user?.role?.toLowerCase() === 'customer' ? 'customer' : 'worker')} />
+        <main className="dashboard-main" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <p className="text-muted">Loading profile…</p>
+        </main>
+      </div>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <div className="dashboard-layout">
+        <Sidebar variant={user?.role?.toLowerCase() === 'admin' ? 'admin' : (user?.role?.toLowerCase() === 'customer' ? 'customer' : 'worker')} />
+        <main className="dashboard-main" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="text-center py-12">
+            <h2 className="text-xl mb-4">Professional profile not found</h2>
+            <Link to="/" className="btn btn-primary">Return Home</Link>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  const avgRating = reviews.length
+    ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)
+    : null;
+
+  const initials = profile.user?.name
+    ? profile.user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
+    : '??';
 
   return (
-    <div className="container py-8">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div className="md:col-span-2">
-          <div className="card mb-8">
-            <h1 className="text-3xl mb-2">{profile.user?.name}</h1>
-            <p className="text-lg text-muted mb-4">{profile.location}</p>
-            
-            <h3 className="text-xl mb-3 mt-6 border-b pb-2">Skills & Expertise</h3>
-            <div className="flex flex-wrap gap-2">
-              {profile.skills?.map((skill, index) => (
-                <span key={index} className="badge" style={{ backgroundColor: '#e5e7eb', color: '#1f2937', padding: '0.5rem 1rem', fontSize: '0.875rem' }}>
-                  {skill}
+    <div className="dashboard-layout">
+      <Sidebar variant={user?.role?.toLowerCase() === 'admin' ? 'admin' : (user?.role?.toLowerCase() === 'customer' ? 'customer' : 'worker')} />
+      <main className="dashboard-main">
+        <div style={{ maxWidth: '900px', margin: '0 auto' }}>
+          <div className="card" style={{ borderRadius: '18px', padding: '2rem' }}>
+
+            {/* Header — avatar + name + profession + rating */}
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1.25rem', marginBottom: '2rem' }}>
+              <div style={{
+                width: '72px', height: '72px', borderRadius: '50%', background: 'var(--primary)',
+                color: 'white', fontWeight: '700', fontSize: '1.4rem',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
+              }}>
+                {initials}
+              </div>
+              <div>
+                <h1 style={{ fontSize: '1.6rem', fontWeight: '800', color: 'var(--text-dark)', marginBottom: '0.2rem' }}>
+                  {profile.user?.name}
+                </h1>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem', marginBottom: '0.4rem' }}>
+                  {profile.profession || profile.skills?.[0] || 'Professional'}
+                </p>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                  <StarRating rating={avgRating ? parseFloat(avgRating) : 0} />
+                  <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                    {avgRating ? `${avgRating} · ` : ''}{reviews.length} review{reviews.length !== 1 ? 's' : ''}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Info rows */}
+            <div style={{ marginBottom: '2rem' }}>
+              <div className="info-row">
+                <span className="info-row-label"><User size={14} style={{ display: 'inline', marginRight: '0.3rem' }} />About</span>
+                <span className="info-row-value">
+                  {profile.description ||
+                    `Professional in ${profile.skills?.join(', ')} based in ${profile.location}. Dedicated to providing top-quality service.`}
                 </span>
-              ))}
-            </div>
-            
-            <h3 className="text-xl mb-3 mt-8 border-b pb-2">About</h3>
-            <p className="text-muted leading-relaxed">
-              Professional expert in {profile.skills?.join(', ')} based in {profile.location}. 
-              Dedicated to providing top-quality service and reliable solutions for all your needs.
-            </p>
-          </div>
+              </div>
 
-          <div className="card">
-            <h3 className="text-xl mb-4 border-b pb-2 flex items-center justify-between">
-              <span>Reviews</span>
-              <span className="badge bg-gray-200">{reviews.length} total</span>
-            </h3>
-            {reviews.length === 0 ? (
-              <p className="text-muted italic py-4">No reviews yet.</p>
-            ) : (
-              <div className="flex flex-col gap-6 mt-4">
-                {reviews.map(review => (
-                  <div key={review.id} className="border-b pb-4 last:border-0" style={{ borderColor: 'var(--border)' }}>
-                    <div className="flex justify-between items-start mb-2">
-                      <h4 className="font-bold">{review.customer?.name}</h4>
-                      <StarRating rating={review.rating} />
+              <div className="info-row">
+                <span className="info-row-label"><Briefcase size={14} style={{ display: 'inline', marginRight: '0.3rem' }} />Skills</span>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+                  {profile.skills?.map((skill, i) => (
+                    <span key={i} className="skill-tag">{skill}</span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="info-row">
+                <span className="info-row-label"><DollarSign size={14} style={{ display: 'inline', marginRight: '0.3rem' }} />Pricing</span>
+                <span className="info-row-value">
+                  Rs. {profile.pricePerHour}/hr
+                  {profile.fixedRate && ` · Fixed: Rs. ${profile.fixedRate}`}
+                </span>
+              </div>
+
+              <div className="info-row">
+                <span className="info-row-label"><MapPin size={14} style={{ display: 'inline', marginRight: '0.3rem' }} />Location</span>
+                <span className="info-row-value">{profile.location}</span>
+              </div>
+
+              <div className="info-row">
+                <span className="info-row-label"><Clock size={14} style={{ display: 'inline', marginRight: '0.3rem' }} />Experience</span>
+                <span className="info-row-value">
+                  {profile.experience ? `${profile.experience} years` : 'Not specified'}
+                </span>
+              </div>
+            </div>
+
+            {/* Action buttons */}
+            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+              {user?.role === 'CUSTOMER' ? (
+                <Link
+                  to={`/book/${profile.user.id}`}
+                  className="btn btn-primary"
+                  style={{ borderRadius: '9999px', padding: '0.7rem 2rem', fontWeight: '700' }}
+                >
+                  Request Service
+                </Link>
+              ) : !user ? (
+                <Link
+                  to="/login"
+                  className="btn btn-primary"
+                  style={{ borderRadius: '9999px', padding: '0.7rem 2rem', fontWeight: '700' }}
+                >
+                  Login to Book
+                </Link>
+              ) : null}
+
+              {user?.role === 'WORKER' && user?.id === profile?.user?.id && (
+                <Link
+                  to="/profile-setup"
+                  className="btn btn-outline"
+                  style={{ borderRadius: '9999px', padding: '0.7rem 2rem', fontWeight: '700' }}
+                >
+                  Edit Profile
+                </Link>
+              )}
+            </div>
+
+            {/* Reviews section */}
+            {reviews.length > 0 && user?.role !== 'WORKER' && (
+              <div style={{ marginTop: '2.5rem', borderTop: '1px solid var(--border)', paddingTop: '1.5rem' }}>
+                <h3 style={{ fontSize: '1.1rem', fontWeight: '700', marginBottom: '1rem', color: 'var(--primary)' }}>
+                  Reviews ({reviews.length})
+                </h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                  {reviews.map(review => (
+                    <div key={review.id} style={{ paddingBottom: '1rem', borderBottom: '1px solid var(--border)' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
+                        <span style={{ fontWeight: '700', fontSize: '0.9rem' }}>
+                          {user?.role === 'ADMIN' ? review.customer?.name : 'Anonymous'}
+                        </span>
+                        <StarRating rating={review.rating} />
+                      </div>
+                      <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: 0 }}>{review.comment}</p>
                     </div>
-                    <p className="text-muted text-sm">{review.comment}</p>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             )}
           </div>
         </div>
-
-        <div className="md:col-span-1">
-          <div className="card sticky" style={{ top: '6rem' }}>
-            <h3 className="text-xl mb-4 border-b pb-2">Pricing</h3>
-            <div className="flex justify-between items-center mb-4">
-              <span className="text-muted">Hourly Rate</span>
-              <span className="text-3xl font-bold text-primary">${profile.pricePerHour}<span className="text-lg text-muted font-normal">/hr</span></span>
-            </div>
-            {profile.fixedRate && (
-              <div className="flex justify-between items-center mb-6 pt-4 border-t border-dashed">
-                <span className="text-muted">Fixed Rate (per job)</span>
-                <span className="text-xl font-bold">${profile.fixedRate}</span>
-              </div>
-            )}
-            
-            {user?.role === 'CUSTOMER' ? (
-              <Link to={`/book/${profile.user.id}`} className="btn btn-primary w-full py-3 text-lg flex justify-center mt-6">
-                Request Service
-              </Link>
-            ) : !user ? (
-               <Link to="/login" className="btn btn-primary w-full py-3 text-lg flex justify-center mt-6">
-                Login to Book
-              </Link>
-            ) : (
-              <p className="text-center text-sm text-muted mt-6 bg-gray-50 p-3 rounded">Switch to a customer account to book jobs.</p>
-            )}
-          </div>
-        </div>
-      </div>
+      </main>
     </div>
   );
 };

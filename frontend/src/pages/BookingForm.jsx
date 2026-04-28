@@ -2,8 +2,11 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { useToast } from '../context/ToastContext';
+import Sidebar from '../components/Sidebar';
+import { useAuth } from '../context/AuthContext';
 
 const BookingForm = () => {
+  const { user } = useAuth();
   const { workerId } = useParams();
   const navigate = useNavigate();
   const { addToast } = useToast();
@@ -44,9 +47,11 @@ const BookingForm = () => {
   };
 
   return (
-    <div className="container py-8 flex justify-center items-center" style={{ minHeight: 'calc(100vh - 120px)' }}>
-      <div className="card w-full shadow-lg" style={{ maxWidth: '600px' }}>
-        <h2 className="text-2xl mb-6 text-center border-b pb-4">Request a Service</h2>
+    <div className="dashboard-layout">
+      <Sidebar variant="customer" />
+      <main className="dashboard-main" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div className="card w-full shadow-lg" style={{ maxWidth: '600px', borderRadius: '16px' }}>
+          <h2 className="dashboard-title text-center border-b pb-4 mb-6">Request a Service</h2>
         
         {error && <div style={{ backgroundColor: '#fee2e2', color: '#b91c1c', padding: '0.75rem', borderRadius: '0.5rem', marginBottom: '1.5rem', fontSize: '0.875rem' }}>{error}</div>}
         
@@ -86,6 +91,7 @@ const BookingForm = () => {
           </div>
         </form>
       </div>
+      </main>
     </div>
   );
 };

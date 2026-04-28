@@ -40,7 +40,13 @@ const getBookings = async () => {
   return await prisma.booking.findMany({
     include: {
       customer: { select: { name: true, email: true } },
-      worker: { select: { name: true, email: true } }
+      worker: { 
+        select: { 
+          name: true, 
+          email: true,
+          workerProfile: { select: { profession: true } }
+        } 
+      }
     }
   });
 };
@@ -59,7 +65,18 @@ const deleteBooking = async (bookingId) => {
 };
 
 const getReviews = async () => {
-  return await prisma.review.findMany();
+  return await prisma.review.findMany({
+    include: {
+      customer: { select: { name: true, email: true } },
+      worker: { 
+        select: { 
+          name: true, 
+          email: true,
+          workerProfile: { select: { profession: true } }
+        } 
+      }
+    }
+  });
 };
 
 const moderateReview = async (reviewId, isHidden) => {
@@ -75,9 +92,16 @@ const deleteReview = async (reviewId) => {
   });
 };
 
+const { deleteUserAccount } = require('./authService');
+
+const deleteUser = async (userId) => {
+  return await deleteUserAccount(userId);
+};
+
 module.exports = {
   getUsers, blockUser,
   getPendingWorkers, approveWorker,
   getBookings, moderateBooking, deleteBooking,
-  getReviews, moderateReview, deleteReview
+  getReviews, moderateReview, deleteReview,
+  deleteUser
 };

@@ -19,8 +19,12 @@ app.get('/', (req, res) => {
   res.json({ message: 'Welcome to Workify API' });
 });
 
+const { deleteMe } = require('./controllers/authController');
+const { verifyToken } = require('./middlewares/authMiddleware');
+
 // Routes
 app.use('/api/auth', authRoutes);
+app.delete('/api/auth/me', verifyToken, deleteMe);
 app.use('/api/profiles', profileRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/reviews', reviewRoutes);

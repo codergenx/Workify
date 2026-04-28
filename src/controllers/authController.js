@@ -22,4 +22,13 @@ const login = async (req, res) => {
   }
 };
 
-module.exports = { register, login };
+const deleteMe = async (req, res) => {
+  try {
+    await authService.deleteUserAccount(req.user.id);
+    res.json({ message: 'Account deleted successfully' });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+};
+
+module.exports = { register, login, deleteMe };
